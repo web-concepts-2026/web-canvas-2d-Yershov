@@ -30,10 +30,10 @@ function drawLine(from, to) {
 }
 
 canvas.addEventListener('mousedown', event => {
-  if (state.mode !== 'draw') return;
+  if (state.mode !== 'draw' && state.mode !== 'erase') return;
 
+  ctx.strokeStyle = state.mode === 'erase' ? '#ffffff' : state.color;
   lastClicked = { x: event.offsetX, y: event.offsetY };
-  ctx.strokeStyle = state.color;
   ctx.lineWidth = state.size;
   ctx.beginPath();
 });
@@ -63,3 +63,23 @@ colorInput.addEventListener('input', () => {
     state.color = colorInput.value;
     ctx.strokeStyle = state.color;
 })
+
+function setMode(mode) {
+    state.mode = mode;
+    draw.classList.remove('active');
+    erase.classList.remove('active');
+    stamp.classList.remove('active');
+    draw.classList.toggle('active', mode === 'draw');
+    erase.classList.toggle('active', mode === 'erase');
+    stamp.classList.toggle('active', mode === 'stamp');
+}
+
+function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+draw.addEventListener('click', () => setMode('draw'));
+erase.addEventListener('click', () => setMode('erase'));
+stamp.addEventListener('click', () => setMode('stamp'));
+
+clean.addEventListener('click', () => clearCanvas());
