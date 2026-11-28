@@ -14,56 +14,58 @@ const MAX_HISTORY = 30;
 const history = [];
 
 const state = {
-  mode: 'draw',
-  isDrawing: false,
-  color: colorInput.value,
-  size: Number(slider.value),
+    mode: 'draw',
+    color: colorInput.value,
+    size: Number(slider.value),
 };
 
 let lastClicked = null;
 ctx.lineCap = 'round';
-ctx.lineJoin = 'round'
-ctx.strokeStyle = state.color
-ctx.lineWidth = state.size
+ctx.lineJoin = 'round';
+ctx.strokeStyle = state.color;
+ctx.lineWidth = state.size;
 
 function drawLine(from, to) {
-  ctx.moveTo(from.x, from.y);
-  ctx.lineTo(to.x, to.y);
-  ctx.stroke();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.stroke();
 }
 
 canvas.addEventListener('mousedown', event => {
-  if (state.mode === 'stamp') {
-    const cx = event.offsetX;
-    const cy = event.offsetY;
+    const coords = getCoords(event);
+
+    if (state.mode === 'stamp') {
+        const cx = event.offsetX;
+        const cy = event.offsetY;
+        saveState();
+        drawStar(cx, cy, state.size * 3);
+        return;
+    }
+
+    if (state.mode !== 'draw' && state.mode !== 'erase') return;
+
     saveState();
-    drawStar(cx, cy, state.size * 3);
-    return;
-  }
-
-  if (state.mode !== 'draw' && state.mode !== 'erase') return;
-
-  saveState();
-  ctx.strokeStyle = state.mode === 'erase' ? '#ffffff' : state.color;
-  lastClicked = { x: event.offsetX, y: event.offsetY };
-  ctx.lineWidth = state.size;
-  ctx.beginPath();
-});
+    ctx.strokeStyle = state.mode === 'erase' ? '#ffffff' : state.color;
+    lastClicked = { x: event.offsetX, y: event.offsetY };
+    ctx.lineWidth = state.size;
+    ctx.beginPath();
+    });
 
 canvas.addEventListener('mousemove', event => {
-  if (!lastClicked) return;
+    if (!lastClicked) return;
 
-  const curClicked = { x: event.offsetX, y: event.offsetY };
-  drawLine(lastClicked, curClicked);
-  lastClicked = curClicked;
+
+    const curClicked = getCoords(event);
+    drawLine(lastClicked, curClicked);
+    lastClicked = curClicked;
 });
 
 canvas.addEventListener('mouseup', () => {
-  lastClicked = null;
+    lastClicked = null;
 });
 
 canvas.addEventListener('mouseleave', () => {
-  lastClicked = null;
+    lastClicked = null;
 });
 
 slider.addEventListener('input', () => {
@@ -92,26 +94,26 @@ function clearCanvas() {
 }
 
 function drawStar(cx, cy, outerRadius) {
-  const innerRadius = outerRadius / 2;
+    const innerRadius = outerRadius / 2;
 
-  ctx.beginPath();
+    ctx.beginPath();
 
-  for (let i = 0; i < 10; i++) {
-    const angle = (i * Math.PI) / 5 - Math.PI / 2;
-    const r = i % 2 === 0 ? outerRadius : innerRadius;
-    const x = cx + Math.cos(angle) * r;
-    const y = cy + Math.sin(angle) * r;
+    for (let i = 0; i < 10; i++) {
+        const angle = (i * Math.PI) / 5 - Math.PI / 2;
+        const r = i % 2 === 0 ? outerRadius : innerRadius;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
 
-    if (i === 0) {
-      ctx.moveTo(x, y);
-    } else {
-      ctx.lineTo(x, y);
+        if (i === 0) {
+        ctx.moveTo(x, y);
+        } else {
+        ctx.lineTo(x, y);
+        }
     }
-  }
 
-  ctx.closePath();
-  ctx.fillStyle = state.color;
-  ctx.fill();
+    ctx.closePath();
+    ctx.fillStyle = state.color;
+    ctx.fill();
 }
 
 function saveState() {
@@ -122,10 +124,21 @@ function saveState() {
 }
 
 function undoLastAction() {
-  if (history.length === 0) return;
+    if (history.length === 0) return;
 
-  const previousState = history.pop();
-  ctx.putImageData(previousState, 0, 0);
+    const previousState = history.pop();
+    ctx.putImageData(previousState, 0, 0);
+}
+
+function getCoords(event){
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    return {
+        x: (event.clientX - rect.left) * scaleX,
+        y: (event.clientY - rect.top) * scaleY,
+    }
 }
 
 
