@@ -53,3 +53,13 @@ canvas.addEventListener('mouseup', () => {
 canvas.addEventListener('mouseleave', () => {
   lastClicked = null;
 });
+
+slider.addEventListener('input', () => {
+    state.size = Number(slider.value);
+    value.textContent = state.size;
+    ctx.lineWidth = state.size;
+})
+colorInput.addEventListener('input', () => {
+    state.color = colorInput.value;
+    ctx.strokeStyle = state.color;
+})
