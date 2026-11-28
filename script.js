@@ -30,6 +30,13 @@ function drawLine(from, to) {
 }
 
 canvas.addEventListener('mousedown', event => {
+  if (state.mode === 'stamp') {
+    const cx = event.offsetX;
+    const cy = event.offsetY;
+    drawStar(cx, cy, state.size * 3);
+    return;
+  }
+
   if (state.mode !== 'draw' && state.mode !== 'erase') return;
 
   ctx.strokeStyle = state.mode === 'erase' ? '#ffffff' : state.color;
@@ -77,6 +84,30 @@ function setMode(mode) {
 function clearCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
+
+function drawStar(cx, cy, outerRadius) {
+  const innerRadius = outerRadius / 2;
+
+  ctx.beginPath();
+
+  for (let i = 0; i < 10; i++) {
+    const angle = (i * Math.PI) / 5 - Math.PI / 2;
+    const r = i % 2 === 0 ? outerRadius : innerRadius;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+
+    if (i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  }
+
+  ctx.closePath();
+  ctx.fillStyle = state.color;
+  ctx.fill();
+}
+
 
 draw.addEventListener('click', () => setMode('draw'));
 erase.addEventListener('click', () => setMode('erase'));
