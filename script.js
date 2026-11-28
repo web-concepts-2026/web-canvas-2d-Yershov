@@ -10,6 +10,9 @@ const colorInput = document.getElementById('color-picker');
 
 const ctx = canvas.getContext('2d');
 
+const MAX_HISTORY = 30;
+const history = [];
+
 const state = {
   mode: 'draw',
   isDrawing: false,
@@ -33,12 +36,14 @@ canvas.addEventListener('mousedown', event => {
   if (state.mode === 'stamp') {
     const cx = event.offsetX;
     const cy = event.offsetY;
+    saveState();
     drawStar(cx, cy, state.size * 3);
     return;
   }
 
   if (state.mode !== 'draw' && state.mode !== 'erase') return;
 
+  saveState();
   ctx.strokeStyle = state.mode === 'erase' ? '#ffffff' : state.color;
   lastClicked = { x: event.offsetX, y: event.offsetY };
   ctx.lineWidth = state.size;
@@ -82,6 +87,7 @@ function setMode(mode) {
 }
 
 function clearCanvas() {
+    saveState();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
@@ -108,9 +114,23 @@ function drawStar(cx, cy, outerRadius) {
   ctx.fill();
 }
 
+function saveState() {
+    if (history.length >= MAX_HISTORY) {
+        history.shift(); 
+    }
+    history.push(ctx.getImageData(0, 0, canvas.width, canvas.height))
+}
+
+function undoLastAction() {
+  if (history.length === 0) return;
+
+  const previousState = history.pop();
+  ctx.putImageData(previousState, 0, 0);
+}
+
 
 draw.addEventListener('click', () => setMode('draw'));
 erase.addEventListener('click', () => setMode('erase'));
 stamp.addEventListener('click', () => setMode('stamp'));
-
+undo.addEventListener('click', undoLastAction);
 clean.addEventListener('click', () => clearCanvas());
