@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Canvas Drawing App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <aside class="toolbar">
+      <button id="draw-btn" class="active">D</button>
+      <button id="erase-btn">E</button>
+      <button id="stamp-btn">S</button>
+      <button id="undo-btn">↺</button>
+      <button id="clean-btn">C</button>
+    </aside>
+
+    <div class="main">
+      <div class="controls">
+        <div class="control-group">
+          <label for="size-slider">Size:</label>
+          <span class="range-label">min</span>
+          <input type="range" id="size-slider" min="1" max="50" value="5">
+          <span class="range-label">max</span>
+          <span id="size-value">5</span>
+        </div>
+
+        <div class="control-group">
+          <label for="color-picker">Color:</label>
+          <input type="color" id="color-picker" value="#000000">
+        </div>
+      </div>
+
+      <canvas id="canvas" width="800" height="600"></canvas>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
